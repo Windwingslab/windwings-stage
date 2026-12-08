@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+:root {
+  /* Runway + Linear + Windwings Canonical Design Tokens */
+  --canvas: #010102;
+  --canvas-pure: #000000;
+  --canvas-bar: #030303;
+  --surface-1: #0f1011;
+  --surface-2: #141516;
+  --surface-3: #18191a;
+
+  --hairline: #23252a;
+  --hairline-strong: #34343a;
+
+  --ink: #f7f8f8;
+  --ink-muted: #d0d6e0;
+  --ink-subtle: #8a8f98;
+  --ink-tertiary: #62666d;
+
+  --accent: #FF5900;
+  --accent-hover: #FF7A2F;
+  --ok: #27a644;
+
+  /* Backward-compatible semantic aliases for existing modals/utilities */
+  --brand: var(--accent);
+  --brand-hover: var(--accent-hover);
+  --text: var(--ink);
+  --muted: var(--ink-subtle);
+  --raise: var(--surface-2);
+  --line: var(--hairline);
+  --line-2: var(--hairline-strong);
+
+  --font-sans: 'Geist', 'PingFang SC', 'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--canvas);
+  }
+}
+
+.ww-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--ink-subtle);
+  text-transform: uppercase;
+}
+
+.ww-surface {
+  background: rgba(15, 16, 17, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--hairline);
+  box-shadow: none;
+}
+
+.ww-panel {
+  background: rgba(15, 16, 17, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--hairline);
+  box-shadow: none;
+}
+
+.ww-raise {
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  box-shadow: none;
+}
+
+.ww-cta {
+  background: var(--accent);
+  color: var(--canvas);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+
+.ww-cta:hover {
+  background: var(--accent-hover);
+}
+
+/* Precision Industrial Hardware Fader Slider (Zero Shadow / Zero Glow) */
+input[type="range"].vj-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hairline-strong);
+  outline: none;
+  box-shadow: none;
+  cursor: ew-resize;
+}
+
+input[type="range"].vj-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 6px;
+  height: 13px;
+  border-radius: 1.5px;
+  background: var(--ink);
+  border: 1px solid var(--canvas);
+  box-shadow: none;
+  transition: background-color 0.12s ease;
+}
+
+input[type="range"].vj-slider::-webkit-slider-thumb:hover,
+input[type="range"].vj-slider::-webkit-slider-thumb:active,
+input[type="range"].vj-slider:focus-visible::-webkit-slider-thumb {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+input[type="range"].vj-slider::-moz-range-thumb {
+  width: 6px;
+  height: 13px;
+  border-radius: 1.5px;
+  background: var(--ink);
+  border: 1px solid var(--canvas);
+  box-shadow: none;
+  transition: background-color 0.12s ease;
+}
+
+input[type="range"].vj-slider::-moz-range-thumb:hover,
+input[type="range"].vj-slider::-moz-range-thumb:active,
+input[type="range"].vj-slider:focus-visible::-moz-range-thumb {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.vj-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.vj-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vj-scroll::-webkit-scrollbar-thumb {
+  background: rgba(247, 248, 248, 0.16);
+  border-radius: 9999px;
+}

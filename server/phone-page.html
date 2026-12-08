@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#171819" />
+  <title>风翮 WINDWINGS · 手机无线人像推送与遥控台</title>
+  <style>
+    :root {
+      --ink: #171819;
+      --raise: #1D1E1F;
+      --brand: #FF5900;
+      --steel: #A8BBD6;
+      --text: #F4F4F2;
+      --muted: #8A8C8E;
+      --line: rgba(244, 244, 242, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--ink);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      user-select: none;
+    }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(17, 18, 20, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .brand-bar {
+      width: 4px;
+      height: 14px;
+      background: var(--brand);
+      border-radius: 1px;
+    }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(255, 89, 0, 0.16);
+      border: 1px solid rgba(255, 89, 0, 0.5);
+      color: var(--brand);
+    }
+    .container {
+      padding: 12px;
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .status-box {
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card {
+      background: var(--raise);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--steel);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    button, .btn-label {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--line);
+      background: #121315;
+      color: var(--text);
+      border-radius: 5px;
+      padding: 11px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button:active, .btn-label:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #171819;
+      font-weight: 700;
+      grid-column: span 2;
+      padding: 13px 12px;
+      font-size: 13px;
+    }
+    .btn-accent {
+      background: rgba(255, 89, 0, 0.14);
+      border-color: rgba(255, 89, 0, 0.55);
+      color: #FFD8BE;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.6);
+      color: #fecdd3;
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+    .fx-btn {
+      padding: 9px 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .fx-btn.active {
+      background: rgba(255, 89, 0, 0.18);
+      border-color: var(--brand);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .preview-wrap {
+      position: relative;
+      width: 100%;
+      height: 176px;
+      background: #0b0c0e;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-wrap video,
+    .preview-wrap img,
+    .preview-wrap canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .preview-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      pointer-events: none;
+    }
+    .touchpad {
+      width: 100%;
+      height: 88px;
+      background: #101113;
+      border: 1px dashed rgba(255, 89, 0, 0.45);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      color: #FFD8BE;
+      font-size: 11px;
+    }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <span class="brand-bar"></span>
+      <span>风翮 WINDWINGS · 手机无线联动台</span>
+    </div>
+    <span class="badge" id="netBadge">READY</span>
+  </div>
+
+  <div class="container">
+    <div class="status-box" id="statusBox">
+      <span id="statusText">已连接电脑舞台服务器 · 请选择下方任一方式推送你的人像</span>
+      <button type="button" class="btn-danger" id="stopBtn" style="display:none;">停止</button>
+    </div>
+
+    <!-- Step 1: Send Portrait Photo / Video / Live Camera -->
+    <div class="card">
+      <div class="card-title">
+        <span>01 // 上传手机人像图片 / 视频 / 镜头推流</span>
+        <span id="fpsReadout" style="font-family:monospace;color:#FF5900;"></span>
+      </div>
+
+      <div class="grid-2">
+        <label class="btn-label btn-primary" for="albumInput">
+          <span>选择手机相册「人像图片 / 视频」同步</span>
+        </label>
+        <input id="albumInput" type="file" accept="image/*,video/*" />
+
+        <label class="btn-label" for="snapPhotoInput">
+          <span>手机相机「拍自拍」</span>
+        </label>
+        <input id="snapPhotoInput" type="file" accept="image/*" capture="user" />
+
+        <label class="btn-label" for="snapVideoInput">
+          <span>手机相机「录视频」</span>
+        </label>
+        <input id="snapVideoInput" type="file" accept="video/*" capture="user" />
+
+        <button type="button" class="btn-accent" id="testAvatarBtn">
+          <span>一键发送动态测试人像</span>
+        </button>
+
+        <button type="button" id="liveCamBtn">
+          <span>开启实时前置摄像头</span>
+        </button>
+      </div>
+
+      <div class="preview-wrap">
+        <video id="previewVideo" playsinline webkit-playsinline muted loop controls style="display:none;"></video>
+        <img id="previewImg" alt="预览" style="display:none;" />
+        <canvas id="synthCanvas" width="256" height="192" style="display:none;"></canvas>
+        <div class="preview-placeholder" id="placeholder">
+          <div style="color:#F4F4F2;font-weight:600;margin-bottom:4px;">等待推送人像画面…</div>
+          <div>点击上方橙色按钮选择照片/视频，或点「一键发送动态测试人像」立刻在电脑大屏看到效果</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Remote Control 8 Notch IMAG Styles -->
+    <div class="card">
+      <div class="card-title">
+        <span>02 // 遥控电脑舞台 8 种人像后期特效</span>
+        <button type="button" class="btn-accent" id="pulseBtn" style="padding:4px 10px;font-size:11px;">
+          强光脉冲 BEAT
+        </button>
+      </div>
+
+      <div class="grid-4" id="fxGrid">
+        <button type="button" class="fx-btn active" data-style="aura">01 焰钢气场</button>
+        <button type="button" class="fx-btn" data-style="rutt-etra">02 激光扫描</button>
+        <button type="button" class="fx-btn" data-style="pointcloud">03 全息点云</button>
+        <button type="button" class="fx-btn" data-style="clone">04 灵魂分身</button>
+        <button type="button" class="fx-btn" data-style="thermal">05 热成像</button>
+        <button type="button" class="fx-btn" data-style="halftone">06 LED点阵</button>
+        <button type="button" class="fx-btn" data-style="slitscan">07 时空折射</button>
+        <button type="button" class="fx-btn" data-style="wireframe">08 全息网格</button>
+      </div>
+
+      <div class="touchpad" id="touchpad">
+        <div style="font-weight:600;">无线舞台触控板（在此区域滑动手指）</div>
+        <div style="color:#8A8C8E;font-size:10px;margin-top:2px;">实时牵引电脑大屏三维粒子与舞台光效</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const statusText = document.getElementById('statusText');
+      const netBadge = document.getElementById('netBadge');
+      const fpsReadout = document.getElementById('fpsReadout');
+      const stopBtn = document.getElementById('stopBtn');
+      const previewVideo = document.getElementById('previewVideo');
+      const previewImg = document.getElementById('previewImg');
+      const synthCanvas = document.getElementById('synthCanvas');
+      const placeholder = document.getElementById('placeholder');
+
+      const captureCanvas = document.createElement('canvas');
+      captureCanvas.width = 256;
+      captureCanvas.height = 192;
+      const captureCtx = captureCanvas.getContext('2d', { alpha: false });
+
+      let sending = false;
+      let inFlight = false;
+      let sendTimer = null;
+      let synthTimer = null;
+      let activeSourceEl = null;
+      let isVideoSource = false;
+      let framesSent = 0;
+      let mediaStream = null;
+      let objectUrl = null;
+
+      function setStatus(msg, badgeText) {
+        statusText.textContent = msg;
+        if (badgeText) netBadge.textContent = badgeText;
+      }
+
+      function stopAll(notify) {
+        sending = false;
+        inFlight = false;
+        if (sendTimer) { clearTimeout(sendTimer); sendTimer = null; }
+        if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(function (t) { t.stop(); });
+          mediaStream = null;
+        }
+        previewVideo.pause();
+        previewVideo.srcObject = null;
+        previewVideo.style.display = 'none';
+        previewImg.style.display = 'none';
+        synthCanvas.style.display = 'none';
+        placeholder.style.display = 'flex';
+        stopBtn.style.display = 'none';
+        fpsReadout.textContent = '';
+        if (notify) {
+          sendControl({ stop: true });
+          setStatus('已停止向电脑推送画面', 'IDLE');
+        }
+      }
+
+      stopBtn.addEventListener('click', function () { stopAll(true); });
+
+      function startStreaming(sourceEl, isVideo, label) {
+        sending = true;
+        framesSent = 0;
+        activeSourceEl = sourceEl;
+        isVideoSource = isVideo;
+        placeholder.style.display = 'none';
+        stopBtn.style.display = 'inline-flex';
+        setStatus('正在实时同步「' + label + '」到电脑舞台…', 'LIVE');
+
+        function tick() {
+          if (!sending) return;
+          sendTimer = setTimeout(tick, isVideoSource ? 42 : 260);
+          if (inFlight || !activeSourceEl) return;
+
+          if (isVideoSource && activeSourceEl.readyState < 2 && activeSourceEl.videoWidth === 0) {
+            return;
+          }
+
+          try {
+            captureCtx.fillStyle = '#000000';
+            captureCtx.fillRect(0, 0, 256, 192);
+            captureCtx.drawImage(activeSourceEl, 0, 0, 256, 192);
+          } catch (e) {
+            return;
+          }
+
+          inFlight = true;
+          const t0 = performance.now();
+          captureCanvas.toBlob(function (blob) {
+            if (!blob || !sending) {
+              inFlight = false;
+              return;
+            }
+            fetch('/api/phone-frame', {
+              method: 'POST',
+              headers: { 'Content-Type': 'image/jpeg' },
+              body: blob
+            })
+              .then(function () {
+                framesSent++;
+                const rtt = Math.round(performance.now() - t0);
+                fpsReadout.textContent = '已传 ' + framesSent + ' 帧 · ' + rtt + 'ms';
+                netBadge.textContent = rtt + 'ms';
+              })
+              .catch(function () {})
+              .finally(function () {
+                inFlight = false;
+              });
+          }, 'image/jpeg', 0.75);
+        }
+
+        tick();
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        stopAll(false);
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+
+        const isImg = file.type.indexOf('image/') === 0 || /\.(jpg|jpeg|png|webp|gif|heic|heif|bmp)$/i.test(file.name);
+        if (isImg) {
+          previewImg.onload = function () {
+            previewImg.style.display = 'block';
+            startStreaming(previewImg, false, file.name);
+          };
+          previewImg.onerror = function () {
+            setStatus('图片格式无法直接解析，请换一张 JPG/PNG 照片或视频', 'ERR');
+          };
+          previewImg.src = objectUrl;
+          return;
+        }
+
+        previewVideo.style.display = 'block';
+        previewVideo.muted = true;
+        previewVideo.src = objectUrl;
+        previewVideo.load();
+        previewVideo.onloadeddata = function () {
+          startStreaming(previewVideo, true, file.name);
+          previewVideo.play().catch(function () {});
+        };
+        previewVideo.play().then(function () {
+          startStreaming(previewVideo, true, file.name);
+        }).catch(function () {});
+      }
+
+      document.getElementById('albumInput').addEventListener('change', function (e) {
+        handleFile(e.target.files && e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('snapPhotoInput').addEventListener('change', function (e) {
+        handleFile(e.target.files && e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('snapVideoInput').addEventListener('change', function (e) {
+        handleFile(e.target.files && e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // 1-Click Synthetic Dynamic Portrait Test
+      document.getElementById('testAvatarBtn').addEventListener('click', function () {
+        stopAll(false);
+        synthCanvas.style.display = 'block';
+        const ctx = synthCanvas.getContext('2d');
+        let t = 0;
+        function draw() {
+          t += 0.09;
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, 256, 192);
+          const cx = 128 + Math.sin(t * 1.7) * 28;
+          const cy = 62 + Math.cos(t * 2.2) * 10;
+          const g = ctx.createRadialGradient(cx, cy + 24, 6, cx, cy + 24, 88);
+          g.addColorStop(0, 'rgba(255,255,255,0.95)');
+          g.addColorStop(0.45, 'rgba(255,89,0,0.75)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 256, 192);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(cx - 42, cy + 28, 84, 82);
+        }
+        draw();
+        synthTimer = setInterval(draw, 40);
+        startStreaming(synthCanvas, true, '动态测试人像');
+      });
+
+      // Live Camera Stream (works on HTTPS tunnel or localhost)
+      document.getElementById('liveCamBtn').addEventListener('click', function () {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus('当前 http 局域网地址受手机系统限制无法直接开实时镜头，请点上方「手机相机拍自拍/录视频」或「选手机相册」', 'INFO');
+          return;
+        }
+        stopAll(false);
+        navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } },
+          audio: false
+        }).then(function (stream) {
+          mediaStream = stream;
+          previewVideo.style.display = 'block';
+          previewVideo.srcObject = stream;
+          previewVideo.play();
+          startStreaming(previewVideo, true, '手机前置实时镜头');
+        }).catch(function (err) {
+          setStatus('无法开启实时镜头 (' + err.message + ')，请直接点击上方「选手机相册」或「拍自拍/录视频」', 'INFO');
+        });
+      });
+
+      function sendControl(payload) {
+        fetch('/api/phone-control', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      document.getElementById('pulseBtn').addEventListener('click', function () {
+        sendControl({ pulse: true });
+        setStatus('已向电脑舞台发送强光脉冲 BEAT！', 'BEAT');
+      });
+
+      const fxBtns = document.querySelectorAll('.fx-btn');
+      fxBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          fxBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          const st = btn.getAttribute('data-style');
+          sendControl({ style: st });
+          setStatus('已切换电脑舞台人像特效为：' + btn.textContent, 'FX');
+        });
+      });
+
+      const touchpad = document.getElementById('touchpad');
+      function onTouch(e) {
+        const rect = touchpad.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = ((clientX - rect.left) / (rect.width || 1)) * 2 - 1;
+        const y = -(((clientY - rect.top) / (rect.height || 1)) * 2 - 1);
+        sendControl({ pointerX: +x.toFixed(3), pointerY: +y.toFixed(3) });
+      }
+      touchpad.addEventListener('pointerdown', onTouch);
+      touchpad.addEventListener('pointermove', function (e) {
+        if (e.buttons > 0) onTouch(e);
+      });
+      touchpad.addEventListener('touchmove', function (e) {
+        e.preventDefault();
+        onTouch(e);
+      }, { passive: false });
+    })();
+  </script>
+</body>
+</html>
